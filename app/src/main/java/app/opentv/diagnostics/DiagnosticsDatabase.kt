@@ -127,6 +127,9 @@ interface StreamSessionDao {
 interface ProbeResultDao {
     @Insert suspend fun insert(result: ProbeResult): Long
 
+    @Query("SELECT * FROM probe_results WHERE atMillis >= :sinceMillis ORDER BY atMillis DESC")
+    suspend fun since(sinceMillis: Long): List<ProbeResult>
+
     @Query("SELECT * FROM probe_results ORDER BY atMillis DESC LIMIT :limit")
     fun observeRecent(limit: Int): Flow<List<ProbeResult>>
 
