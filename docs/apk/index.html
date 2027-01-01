@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<!--
+  This file is part of OpenTV.
+  Copyright (C) 2026 The OpenTV Contributors
+  Licensed under the GNU General Public License v3.0 or later.
+
+  The short address people type on their TV: it always leads to the newest APK.
+  A copy of the project (somebody.github.io/project/apk) leads to its own newest APK.
+  How the website is put together: docs/WEBSITE.md
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Download OpenTV</title>
+<meta name="robots" content="noindex">
+<noscript><meta http-equiv="refresh" content="0; url=https://github.com/opentvproject/opentv/releases/latest/download/opentv.apk"></noscript>
+<link rel="icon" href="../assets/img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<main id="main" class="head" style="padding-top:72px">
+  <div class="wrap">
+    <a class="brand" href="../"><svg viewBox="0 0 108 108" aria-hidden="true"><path d="M38 20l16 14M70 20l-16 14" stroke="#4b5db8" stroke-width="5" stroke-linecap="round" fill="none"/><rect x="16" y="34" width="76" height="54" rx="9" fill="#7c93ff"/><path d="M46 47l22 14l-22 14z" fill="#07080c"/></svg>OpenTV</a>
+    <h1 style="margin-top:28px">Your download is starting</h1>
+    <p class="lead">When it’s finished, open the file and choose Install.</p>
+    <div class="btns">
+      <a class="btn btn-main" id="apk" href="https://github.com/opentvproject/opentv/releases/latest/download/opentv.apk">Nothing happens? Download it here</a>
+      <a class="btn" href="../install/">Step by step</a>
+    </div>
+  </div>
+</main>
+<script>
+(function () {
+  var link = document.getElementById("apk"), host = /^([^.]+)\.github\.io$/i.exec(location.hostname), path = location.pathname.split("/").filter(Boolean);
+  if (host && path.length > 1) link.href = "https://github.com/" + host[1] + "/" + path[0] + "/releases/latest/download/opentv.apk";
+  location.replace(link.href);
+})();
+</script>
+</body>
+</html>

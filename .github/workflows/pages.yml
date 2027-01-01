@@ -1,0 +1,63 @@
+name: Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - '.github/workflows/pages.yml'
+      # The pages call every setting what the app calls it, in every language.
+      - 'app/src/main/res/values*/strings.xml'
+  workflow_dispatch:
+  # Every hour, so that the number of downloads and stars on the first page keeps up.
+  schedule:
+    - cron: '23 * * * *'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Never cancel a deploy midway; queue instead.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # Only the upstream project publishes the install page. A fork without a Pages site would
+    # fail this workflow on every push that touched docs/, and the fork's APKs are distributed
+    # through the releases instead — see SETUP.md.
+    if: github.repository_owner == 'opentvproject'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # Counted here, so that no visitor's browser has to ask anybody for them. If GitHub doesn't
+      # answer, the page goes out with the numbers it had when it was last changed.
+      - name: Count downloads and stars
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          downloads=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq '.[].assets[] | select(.name | endswith(".apk")) | .download_count' | awk '{ n += $1 } END { print n + 0 }')
+          stars=$(gh api "repos/$GITHUB_REPOSITORY" --jq .stargazers_count)
+          python3 docs/site.py numbers "$downloads" "$stars"
+
+      # The pages in docs/ are English. This adds all the other languages, from docs/languages.
+      - name: Build the pages in every language
+        run: python3 docs/site.py build _site
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
