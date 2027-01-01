@@ -36,6 +36,8 @@ import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -66,6 +68,7 @@ import app.opentv.data.model.Channel
 import app.opentv.data.model.Source
 import app.opentv.data.model.shownName
 import app.opentv.diagnostics.CopyPicker
+import app.opentv.diagnostics.DiagnosticReportExporter
 import app.opentv.diagnostics.DiagnosticsRepository
 import app.opentv.diagnostics.DiagnosticsVerdict
 import app.opentv.diagnostics.DiagnosticsVerdict.mbps
@@ -85,7 +88,9 @@ import app.opentv.ui.player.gradeLabel
 import app.opentv.ui.player.transportLabel
 import java.util.Locale
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Playback diagnostics: why a stream buffers, and whose side the problem is on.
@@ -103,6 +108,26 @@ fun DiagnosticsScreen(onBack: () -> Unit, onOpenOptimise: () -> Unit = {}) {
     val repo = remember { graph.diagnostics }
     val settings = remember { graph.settings }
     val scope = rememberCoroutineScope()
+    val exportReport = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json"),
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val now = System.currentTimeMillis()
+                val report = withContext(Dispatchers.IO) {
+                    DiagnosticReportExporter.create(
+                        now,
+                        repo.sessionsSince(now - 30L * 24 * 60 * 60 * 1000),
+                        repo.probesSince(now - 30L * 24 * 60 * 60 * 1000),
+                    )
+                }
+                runCatching {
+                    context.contentResolver.openOutputStream(uri)?.bufferedWriter(Charsets.UTF_8)?.use { it.write(report) }
+                        ?: error("Unable to open the selected document")
+                }
+            }
+        }
+    }
 
     val sessions by repo.recentSessions.collectAsState(initial = emptyList())
     val probes by repo.recentProbes.collectAsState(initial = emptyList())
@@ -250,6 +275,17 @@ fun DiagnosticsScreen(onBack: () -> Unit, onOpenOptimise: () -> Unit = {}) {
                 }
                 .focusGroup(),
         ) {
+            // ---- Support report ------------------------------------------------------------
+            item {
+                FocusCard(onClick = { exportReport.launch("softwareinnova-diagnostics.json") }) {
+                    Text(stringResource(R.string.diag_export_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.height(4.dp))
+                    Muted(stringResource(R.string.diag_export_description))
+                    Spacer(Modifier.height(8.dp))
+                    Action(stringResource(R.string.common_save), enabled = true)
+                }
+            }
+
             // ---- One button ----------------------------------------------------------------
             item {
                 FixCard(

@@ -346,6 +346,11 @@ class DiagnosticsRepository(
         database.sessions().since(sinceMillis)
     }
 
+    /** Measurements for a user-requested support report, bounded to the same retention window. */
+    suspend fun probesSince(sinceMillis: Long): List<ProbeResult> = withContext(Dispatchers.IO) {
+        database.probes().since(sinceMillis)
+    }
+
     /**
      * Every playable copy of [channel] across the enabled providers, the given one first, capped so
      * that a test of all of them stays under a minute.

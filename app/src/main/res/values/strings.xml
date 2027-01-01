@@ -1629,4 +1629,6 @@
     <string name="crash_report_hint">Addresses, names and passwords have been taken out. Read the note through before you send it.</string>
     <string name="crash_report_scan">Scan this with your phone: GitHub opens a bug report with the note already in it. Nothing is sent until you send it there.</string>
     <string name="crash_report_github">Report on GitHub</string>
+    <string name="diag_export_title" translatable="false">Export diagnostic report</string>
+    <string name="diag_export_description" translatable="false">Save the last 30 days of network and playback measurements. Private URLs, credentials and raw error messages are excluded.</string>
 </resources>
