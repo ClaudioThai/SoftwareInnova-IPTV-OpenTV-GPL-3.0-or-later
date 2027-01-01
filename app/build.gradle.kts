@@ -10,12 +10,14 @@ android {
     namespace = "app.opentv"
     compileSdk = 36
 
+    val isBetaBuild = providers.environmentVariable("GITHUB_REF_NAME").orNull == "beta/network-diagnostics"
+
     defaultConfig {
         applicationId = "app.opentv"
         minSdk = 23
         targetSdk = 36
         versionCode = 59
-        versionName = "0.20.0"
+        versionName = if (isBetaBuild) "0.20.0-beta" else "0.20.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // What this app is known by at Trakt and at OpenSubtitles: -PTRAKT_CLIENT_ID=… or an
@@ -91,7 +93,7 @@ android {
                 }
         }
         debug {
-            applicationIdSuffix = ".debug"
+            applicationIdSuffix = if (isBetaBuild) ".debug.beta" else ".debug"
             isMinifyEnabled = false
         }
     }
