@@ -10,7 +10,8 @@ android {
     namespace = "app.opentv"
     compileSdk = 36
 
-    val isBetaBuild = providers.environmentVariable("GITHUB_REF_NAME").orNull == "beta/network-diagnostics"
+    val isBetaBuild = providers.environmentVariable("GITHUB_REF_NAME").orNull == "beta/network-diagnostics" ||
+        providers.environmentVariable("GITHUB_HEAD_REF").orNull == "beta/network-diagnostics"
 
     defaultConfig {
         applicationId = "app.opentv"
